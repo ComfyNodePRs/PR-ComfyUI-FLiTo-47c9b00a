@@ -1,6 +1,8 @@
 # ComfyUI-FLiTo
 
-A lightweight, unofficial ComfyUI integration of [FLiTo](https://github.com/apple-aiml-research/ml-flito), Apple's one-step image-to-3D research model. Generate a Gaussian splat from one image, inspect it in ComfyUI's native interactive 3D viewer, and optionally reconstruct a colored polygon mesh.
+**Fast one-step image-to-3D with splat-to-mesh conversion in ComfyUI.** [Apple FLiTo](https://github.com/apple-aiml-research/ml-flito) generated this mask's Gaussian splat in **6.3 s** on an RTX 4080 Laptop GPU. The included workflow converts the splat to a colored polygon mesh and exports **GLB in 10.8 s total**. Both outputs have interactive 3D previews. [Benchmark details](#laptop-demo)
+
+![Mask input, FLiTo Gaussian splat and ComfyUI polygon mesh](examples/comparison.jpg)
 
 **Research use only.** The original FLiTo model is subject to the [Apple Machine Learning Research Model License Agreement](licenses/LICENSE_MODEL). It permits non-commercial scientific research and academic development. See [licensing and attribution](#licensing-and-attribution).
 
@@ -12,9 +14,7 @@ A lightweight, unofficial ComfyUI integration of [FLiTo](https://github.com/appl
 
 The recording shows the image upload, queue execution, both 3D previews and an orbit in the mesh viewer. The recorded run took 19.0 s. The generation is shown in real time and only the final orbit is sped up.
 
-In separate benchmarks on an RTX 4080 Laptop GPU (12 GB) with Windows, ComfyUI 0.49.0 and PyTorch 2.14.1+cu130, the mask took **6.3 s to PLY and splat preview**, or **10.8 s total with native meshing and GLB export**. These are medians of repeat runs with local checkpoints and FLiTo inference rerun each time. The first splat run after server restart took 13.5 s. The mesh used a 256 grid and level 0.15.
-
-![Procedural input and mesh reconstruction](examples/comparison.jpg)
+The 6.3 s splat and 10.8 s full workflow times are medians of separate repeat runs on an RTX 4080 Laptop GPU (12 GB) with Windows, ComfyUI 0.49.0 and PyTorch 2.14.1+cu130. Checkpoints were cached on disk and FLiTo inference ran each time. The first splat run after server restart took 13.5 s. The mesh used a 256 grid and level 0.15.
 
 ## What's included
 
