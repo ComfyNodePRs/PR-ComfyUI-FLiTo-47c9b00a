@@ -2,15 +2,13 @@
 
 **Fast one-step image-to-3D with splat-to-mesh conversion in ComfyUI.** [Apple FLiTo](https://github.com/apple-aiml-research/ml-flito) generated this mask's Gaussian splat in **6.3 s** on an RTX 4080 Laptop GPU. The included workflow converts the splat to a colored polygon mesh and exports **GLB in 10.8 s total**. Both outputs have interactive 3D previews. [Benchmark details](#laptop-demo)
 
-![Mask input, FLiTo Gaussian splat and ComfyUI polygon mesh](examples/comparison.jpg)
+![Mask input, FLiTo Gaussian splat and ComfyUI polygon mesh](examples/flito-mask-comparison.jpg)
 
 **Research use only.** The original FLiTo model is subject to the [Apple Machine Learning Research Model License Agreement](licenses/LICENSE_MODEL). It permits non-commercial scientific research and academic development. See [licensing and attribution](#licensing-and-attribution).
 
 ## Laptop demo
 
-[![FLiTo running in the English ComfyUI interface on an RTX 4080 Laptop GPU](examples/laptop-demo.jpg)](https://github.com/DenisKochetov/ComfyUI-FLiTo/raw/refs/heads/main/examples/laptop-demo.mp4)
-
-[Watch the ComfyUI screen recording](https://github.com/DenisKochetov/ComfyUI-FLiTo/raw/refs/heads/main/examples/laptop-demo.mp4)
+https://github.com/user-attachments/assets/78be84bb-b7d3-4e93-b4f8-defd27723977
 
 The recording shows the image upload, queue execution, both 3D previews and an orbit in the mesh viewer. The recorded run took 19.0 s. The generation is shown in real time and only the final orbit is sped up.
 
