@@ -4,6 +4,14 @@ A lightweight, unofficial ComfyUI integration of [FLiTo](https://github.com/appl
 
 **Research use only.** The original FLiTo model is subject to the [Apple Machine Learning Research Model License Agreement](licenses/LICENSE_MODEL). It permits non-commercial scientific research and academic development. See [licensing and attribution](#licensing-and-attribution).
 
+## Laptop demo
+
+[![FLiTo turns one mask image into a splat in 6.3 seconds on an RTX 4080 Laptop GPU](examples/laptop-demo.jpg)](https://github.com/DenisKochetov/ComfyUI-FLiTo/raw/refs/heads/main/examples/laptop-demo.mp4)
+
+[Watch the 15-second demo](https://github.com/DenisKochetov/ComfyUI-FLiTo/raw/refs/heads/main/examples/laptop-demo.mp4)
+
+On an RTX 4080 Laptop GPU (12 GB) with Windows, ComfyUI 0.49.0 and PyTorch 2.14.1+cu130, the mask took **6.3 s to PLY and splat preview**, or **10.8 s total with native meshing and GLB export**. These are medians of repeat runs with local checkpoints and FLiTo inference rerun each time. The first splat run after server restart took 13.5 s. The mesh used a 256 grid and level 0.15.
+
 ![Procedural input and mesh reconstruction](examples/comparison.jpg)
 
 ## What's included
@@ -76,6 +84,7 @@ The mesh is vertex-colored. It does not provide UV textures or PBR materials.
 | Platform | ComfyUI | Python | PyTorch | GPU | Status |
 | --- | --- | --- | --- | --- | --- |
 | Windows | 0.49.0 | 3.13.2 | 2.14.1+cu130 | RTX 4080 Laptop (12 GB) | PNG alpha + JPEG background removal, splat preview, mesh preview, GLB export passed |
+| Linux | 0.49.0 | 3.11.16 | 2.9.1+cu128 | NVIDIA A40 (46 GiB) | PNG alpha + JPEG background removal, PLY, GLB and preview delivery verified via API |
 
 The Windows integration was independently tested through the ComfyUI API with alpha PNG, JPEG background removal and the bundled procedural example. The full graph took 6–7 seconds on the first two images and 16 seconds on the bundled example, with cached weights. FLiTo inference alone used about 5.7 GiB of reserved GPU memory in an earlier test. Mesh memory and time depend on resolution and input.
 
