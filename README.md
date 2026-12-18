@@ -6,11 +6,13 @@ A lightweight, unofficial ComfyUI integration of [FLiTo](https://github.com/appl
 
 ## Laptop demo
 
-[![FLiTo turns one mask image into a splat in 6.3 seconds on an RTX 4080 Laptop GPU](examples/laptop-demo.jpg)](https://github.com/DenisKochetov/ComfyUI-FLiTo/raw/refs/heads/main/examples/laptop-demo.mp4)
+[![FLiTo running in the English ComfyUI interface on an RTX 4080 Laptop GPU](examples/laptop-demo.jpg)](https://github.com/DenisKochetov/ComfyUI-FLiTo/raw/refs/heads/main/examples/laptop-demo.mp4)
 
-[Watch the 15-second demo](https://github.com/DenisKochetov/ComfyUI-FLiTo/raw/refs/heads/main/examples/laptop-demo.mp4)
+[Watch the ComfyUI screen recording](https://github.com/DenisKochetov/ComfyUI-FLiTo/raw/refs/heads/main/examples/laptop-demo.mp4)
 
-On an RTX 4080 Laptop GPU (12 GB) with Windows, ComfyUI 0.49.0 and PyTorch 2.14.1+cu130, the mask took **6.3 s to PLY and splat preview**, or **10.8 s total with native meshing and GLB export**. These are medians of repeat runs with local checkpoints and FLiTo inference rerun each time. The first splat run after server restart took 13.5 s. The mesh used a 256 grid and level 0.15.
+The recording shows the image upload, queue execution, both 3D previews and an orbit in the mesh viewer. The recorded run took 19.0 s. The generation is shown in real time and only the final orbit is sped up.
+
+In separate benchmarks on an RTX 4080 Laptop GPU (12 GB) with Windows, ComfyUI 0.49.0 and PyTorch 2.14.1+cu130, the mask took **6.3 s to PLY and splat preview**, or **10.8 s total with native meshing and GLB export**. These are medians of repeat runs with local checkpoints and FLiTo inference rerun each time. The first splat run after server restart took 13.5 s. The mesh used a 256 grid and level 0.15.
 
 ![Procedural input and mesh reconstruction](examples/comparison.jpg)
 
