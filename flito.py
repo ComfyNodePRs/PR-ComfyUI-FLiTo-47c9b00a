@@ -100,14 +100,22 @@ def voxel_windows(xyz, shift):
     return groups
 
 
-def attention(w, x, heads=8, context=None, windows=None):
+def attention(w, x, heads=8, context=None, windows=None, native_rms=False):
     if context is None:
         q, k, v = w.linear("linear_qkv", x).chunk(3, dim=-1)
     else:
         q = w.linear("linear_q", w.norm("layernorm_q", x, 1e-5))
         k, v = w.linear("linear_kv", w.norm("layernorm_kv", context, 1e-5)).chunk(2, -1)
-    q = w.rms("rmsnorm_q", q, 1e-8).to(v.dtype)
-    k = w.rms("rmsnorm_k", k, 1e-8).to(v.dtype)
+    if native_rms:
+        # Apple's mesh decoder rounds the normalized activation before applying its scale.
+        def rms(name, value):
+            normalized = value.float() * torch.rsqrt(value.float().square().mean(-1, keepdim=True) + 1e-8)
+            return (normalized.to(value.dtype) * w[name + ".scale"]).to(v.dtype)
+
+        q, k = rms("rmsnorm_q", q), rms("rmsnorm_k", k)
+    else:
+        q = w.rms("rmsnorm_q", q, 1e-8).to(v.dtype)
+        k = w.rms("rmsnorm_k", k, 1e-8).to(v.dtype)
     if windows is None:
         out = attend(q, k, v, heads)
     else:
@@ -148,7 +156,7 @@ def fourier(pos, frequencies):
     return torch.cat((pos, phase.sin(), phase.cos()), -1)
 
 
-def perceiver(w, x, latent, *, blocks, windows=None):
+def perceiver(w, x, latent, *, blocks, windows=None, heads=8, native_rms=False):
     for i in range(blocks):
         b = w.sub(f"blocks.{i}")
         kv = b.linear("kv_linear", latent) if windows else latent
@@ -156,11 +164,11 @@ def perceiver(w, x, latent, *, blocks, windows=None):
         def feed_forward(layer, value):
             return layer.swiglu(value) if windows else layer.mlp(value)
 
-        x = x + attention(b.sub("ca_layer"), x, context=kv)
+        x = x + attention(b.sub("ca_layer"), x, heads=heads, context=kv, native_rms=native_rms)
         x = x + feed_forward(b.sub("ca_mlp"), b.norm("ca_ln", x))
         for j in range(2):
             y = b.norm(f"ln1_layers.{j}", x)
-            x = x + attention(b.sub(f"sa_layers.{j}"), y, windows=windows[j] if windows else None)
+            x = x + attention(b.sub(f"sa_layers.{j}"), y, heads=heads, windows=windows[j] if windows else None, native_rms=native_rms)
             x = x + feed_forward(b.sub(f"mlp_layers.{j}"), b.norm(f"ln2_layers.{j}", x))
     return x
 
@@ -262,10 +270,31 @@ class FLiTo:
 
     @torch.inference_mode()
     def __call__(self, image, seed):
+        return self.generate(image, seed)
+
+    @torch.inference_mode()
+    def generate(self, image, seed, *, sdf=False):
         rgba = torch.as_tensor(image, device=self.device).permute(2, 0, 1)[None].float() / 255
         with torch.autocast(self.device.type, dtype=torch.bfloat16):
             tokens = image_tokens(self.dino, self.model.sub("patch_encoder"), rgba)
             latent = sample(self.model.sub("velocity_estimator_ema.module"), tokens, seed)
             tokenizer = self.model.sub("pretrained_tokenizer")
             xyz = occupied_cells(tokenizer.sub("voxel_decoder"), self.trellis, latent)
-            return gaussians(tokenizer.sub("gs_decoder"), latent, xyz)
+            points = gaussians(tokenizer.sub("gs_decoder"), latent, xyz)
+            if not sdf:
+                return points
+
+            checkpoint = hf_hub_download(
+                "apple/FLiTo", "lito_new_ft_voxel.ckpt", revision="71f2c7acec78052066baf44b5d54f5b305ed76d7"
+            )
+            state = torch.load(checkpoint, mmap=True, weights_only=True, map_location="cpu")["state_dict"]
+            prefix = "voxel_decoder."
+            fine = {key[len(prefix):]: value.to(self.device) for key, value in state.items()
+                    if key.startswith(prefix)}
+            original = tokenizer.sub("voxel_decoder")
+            expected = {key[len(original.prefix):] for key in original.state if key.startswith(original.prefix)}
+            if set(fine) != expected:
+                raise ValueError("The Apple fine-tuned voxel decoder checkpoint does not match FLiTo.")
+            del state
+            mesh_xyz = occupied_cells(Weights(fine), self.trellis, latent)
+            return points, latent, mesh_xyz
